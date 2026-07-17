@@ -1,0 +1,247 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Chapter 2 Challenge · FYE 097</title>
+<style>
+  :root{
+    --navy:#1F4E79; --blue:#2F5496; --card:#DEEBF7; --card2:#EDF4FB;
+    --pink:#F2A9BB; --pinkd:#E27D9A; --ink:#2B3A55; --green:#2C6E49; --red:#A63A50; --gold:#C89B3C;
+    --kred:#E21B3C; --kblue:#1368CE; --kyellow:#D89E00; --kgreen:#26890C;
+  }
+  *{box-sizing:border-box; margin:0; padding:0;}
+  body{
+    font-family:'Segoe UI', Calibri, Arial, sans-serif; color:var(--ink); background:#fff;
+    background-image:linear-gradient(#B8CDE8 1px, transparent 1px),linear-gradient(90deg,#B8CDE8 1px, transparent 1px);
+    background-size:44px 44px; min-height:100vh; padding:22px 12px;
+  }
+  .wrap{max-width:860px; margin:0 auto;}
+  .notebook{background:#fff; border:2px dashed var(--blue); border-radius:16px;
+    box-shadow:0 6px 14px rgba(47,84,150,.25); padding:26px 28px; position:relative; margin-top:14px;}
+  .spiral{position:absolute; top:-9px; left:0; right:0; display:flex; justify-content:space-evenly;}
+  .spiral span{width:15px; height:15px; border-radius:50%; background:var(--pink); border:1.5px solid var(--pinkd);}
+  h1,h2{font-family:'Bookman Old Style', Georgia, serif; color:var(--navy); text-align:center;}
+  h1{font-size:1.9rem;}
+  .sub{text-align:center; font-style:italic; color:var(--blue); margin:8px 0;}
+  .center{text-align:center;} .hidden{display:none;}
+  .btn{font-family:'Bookman Old Style', Georgia, serif; font-weight:700; font-size:1.05rem; color:#fff;
+    background:var(--blue); border:none; border-radius:999px; padding:13px 34px; cursor:pointer;}
+  .btn:hover{background:var(--navy);} .btn.pink{background:var(--pinkd);}
+  input[type=text]{font-size:1rem; padding:11px 14px; border:1.5px solid var(--blue); border-radius:10px;
+    width:min(320px,90%); font-family:inherit; margin-top:10px;}
+  .hud{display:flex; justify-content:space-between; align-items:center; gap:10px; flex-wrap:wrap; margin-bottom:10px;}
+  .hudbox{background:var(--card2); border:1.5px solid var(--blue); border-radius:10px; padding:7px 14px; font-weight:700; font-size:.95rem; color:var(--navy);}
+  .streak{color:var(--pinkd);}
+  .timerbar{height:14px; background:#fff; border:1.5px solid var(--blue); border-radius:8px; overflow:hidden; margin:8px 0 16px;}
+  .timerfill{height:100%; background:var(--pinkd); width:100%; transition:width .2s linear;}
+  .question{font-size:1.2rem; line-height:1.5; font-weight:600; color:var(--ink);
+    background:var(--card); border:1.5px dashed var(--blue); border-radius:12px; padding:18px 20px; margin-bottom:16px; min-height:90px;}
+  .answers{display:grid; grid-template-columns:1fr 1fr; gap:12px;}
+  @media(max-width:640px){.answers{grid-template-columns:1fr;}}
+  button.ans{display:flex; align-items:center; gap:12px; text-align:left; font-size:1rem; line-height:1.4;
+    font-family:inherit; color:#fff; border:none; border-radius:12px; padding:15px 16px; cursor:pointer; min-height:64px;
+    transition:transform .1s, filter .1s;}
+  button.ans:hover{transform:scale(1.015); filter:brightness(1.08);}
+  button.ans:disabled{cursor:default;}
+  .shape{font-size:1.2rem; flex-shrink:0;}
+  .a0{background:var(--kred);} .a1{background:var(--kblue);} .a2{background:var(--kyellow);} .a3{background:var(--kgreen);}
+  .dim{opacity:.35;}
+  .rightpick{outline:4px solid #1a5c12; outline-offset:2px;}
+  .wrongpick{outline:4px solid #8f1027; outline-offset:2px;}
+  .fb{border-radius:12px; padding:14px 18px; margin-top:14px; font-size:1.05rem; line-height:1.5; display:none;}
+  .fb.good{background:#E9F4EE; border:1.5px solid var(--green);}
+  .fb.bad{background:#F9ECEE; border:1.5px solid var(--red);}
+  .fb .pts{font-family:'Bookman Old Style', Georgia, serif; font-weight:700;}
+  .nav{text-align:right; margin-top:14px;}
+  .score-big{font-family:'Bookman Old Style', Georgia, serif; font-size:3rem; color:var(--pinkd); font-weight:700; text-align:center; margin:6px 0;}
+  .medal{font-size:3rem; text-align:center;}
+  .review{margin-top:16px; text-align:left;}
+  .review h2{text-align:left; font-size:1.1rem;}
+  .missItem{background:var(--card2); border:1.5px solid #B8CDE8; border-radius:10px; padding:12px 14px; margin-top:10px; font-size:.95rem; line-height:1.5;}
+  .missItem b{color:var(--navy);}
+  .missItem .corr{color:var(--green); font-weight:700;}
+  .small{font-size:.85rem; color:#5a6a85; text-align:center; margin-top:12px;}
+  ul.rules{margin:12px 0 16px 24px; line-height:1.8;}
+</style>
+</head>
+<body>
+<div class="wrap">
+  <div class="notebook">
+    <div class="spiral" id="spiral"></div>
+
+    <div id="start">
+      <h1>🏆 Chapter 2 Challenge</h1>
+      <p class="sub">Accepting Personal Responsibility · FYE 097 · Essex County College</p>
+      <hr style="border:none;border-top:2px solid var(--card);margin:14px 0;">
+      <ul class="rules">
+        <li><b id="qcount"></b> questions · answer before the timer runs out ⏱️</li>
+        <li>Faster correct answers earn more points (up to <b>1,000</b> each)</li>
+        <li>Build a <b>streak</b> 🔥 for bonus points (+100 per streak level, up to +500)</li>
+        <li>You'll see the correct answer after every question — this is how you study!</li>
+      </ul>
+      <div class="center">
+        <input type="text" id="playerName" placeholder="Enter your preferred name" maxlength="24">
+        <br><br>
+        <button class="btn pink" onclick="startGame()">Start the Challenge ➜</button>
+      </div>
+    </div>
+
+    <div id="game" class="hidden">
+      <div class="hud">
+        <div class="hudbox" id="prog"></div>
+        <div class="hudbox streak" id="streakBox">🔥 Streak: 0</div>
+        <div class="hudbox" id="scoreBox">⭐ 0 pts</div>
+      </div>
+      <div class="timerbar"><div class="timerfill" id="tfill"></div></div>
+      <div class="question" id="qtext"></div>
+      <div class="answers" id="answers"></div>
+      <div class="fb" id="fb"></div>
+      <div class="nav"><button class="btn hidden" id="nextBtn" onclick="nextQ()">Next ➜</button></div>
+    </div>
+
+    <div id="end" class="hidden">
+      <div class="medal" id="medal"></div>
+      <h1 id="endTitle"></h1>
+      <div class="score-big" id="finalScore"></div>
+      <p class="center" id="endStats" style="font-size:1.05rem;"></p>
+      <div class="center" style="margin-top:14px;">
+        <button class="btn" onclick="copyResults()">📋 Copy My Results</button>
+        <button class="btn pink" onclick="location.reload()">↺ Play Again</button>
+      </div>
+      <div class="review" id="review"></div>
+      <p class="small">Copy your results and paste them into the Moodle assignment to show you completed the challenge.</p>
+    </div>
+  </div>
+  <p class="small">FYE 097 First Year Experience · Prof. Jenika Towana Scott · Essex County College</p>
+</div>
+
+<script>
+const QS = [{"q": "Personal responsibility is the ability to...", "answers": ["Avoid all mistakes", "Respond wisely at each fork in the road", "Blame accurately", "Work without help"], "time": 20, "correct": 1}, {"q": "'Pawn-like' students with a reactive mindset...", "answers": ["Feel controlled by others, like puppets", "Originate their own behavior", "Always plan ahead", "Ask too many questions"], "time": 20, "correct": 0}, {"q": "At a decision point, PROACTIVE students...", "answers": ["React instantly", "Complain first, decide later", "Pause and consider multiple options", "Let friends choose"], "time": 20, "correct": 2}, {"q": "'It's ALL my fault. I always screw everything up.' Which voice is that?", "answers": ["Inner Critic", "Inner Defender", "Inner Guide", "Outer Critic"], "time": 20, "correct": 0}, {"q": "'I failed because my instructor is terrible.' Which voice is that?", "answers": ["Inner Critic", "Inner Guide", "Inner Cheerleader", "Inner Defender"], "time": 20, "correct": 3}, {"q": "'OK - what's my best option now?' Which voice is that?", "answers": ["Inner Critic", "Inner Guide", "Inner Defender", "Inner Judge"], "time": 20, "correct": 1}, {"q": "The Inner Critic accepts ___ responsibility; the Inner Defender accepts ___.", "answers": ["too little / too much", "exactly the right / no", "too much / too little", "no / all the"], "time": 30, "correct": 2}, {"q": "In The Late Paper, the chapter argues the MOST responsible person for Kim's F is...", "answers": ["Cindy, the classmate", "Kim herself", "Arnold, her husband", "Mary, the admin assistant"], "time": 30, "correct": 1}, {"q": "Table 2.1: proactive students turn complaints into...", "answers": ["Requests", "Grudges", "Group chats", "Reviews"], "time": 20, "correct": 0}, {"q": "Proactive language has two parts: ownership of the situation and...", "answers": ["A good excuse", "An apology", "A positive attitude only", "A plan of action"], "time": 20, "correct": 3}, {"q": "Step 1 of the Wise Choice Process is...", "answers": ["Which choice will I commit to?", "What's my present situation?", "Who caused this?", "When will I evaluate?"], "time": 20, "correct": 1}, {"q": "When you GUIDE a partner through the Wise Choice Process, the golden rule is...", "answers": ["Give no advice - just ask the six questions", "Give lots of advice", "Solve it for them", "Share your own story first"], "time": 30, "correct": 0}, {"q": "In Albert Ellis's formula A + B = C, the B stands for...", "answers": ["Behavior", "Blame", "Your Beliefs about the event", "Bad luck"], "time": 20, "correct": 2}, {"q": "The master key for disputing an irrational belief is changing a 'must' into...", "answers": ["A preference", "A demand", "A complaint", "A secret"], "time": 20, "correct": 0}, {"q": "Stereotype threat is...", "answers": ["Any insult", "Fear your performance could confirm a negative stereotype about your group", "A type of test question", "Fear of public speaking"], "time": 30, "correct": 1}, {"q": "Which is NOT one of the four parts of responsible college AI use?", "answers": ["Acknowledge and cite AI usage", "Verify information accuracy", "Let AI write your essays secretly", "Strengthen your own brain"], "time": 30, "correct": 2}, {"q": "An internal locus of control means believing...", "answers": ["Fate controls everything", "My personal actions determine my outcomes", "Luck decides grades", "Others must fix my problems"], "time": 20, "correct": 1}, {"q": "A strong Inner Guide is both a cause and an effect of...", "answers": ["High self-esteem", "Low self-esteem", "Perfect grades", "Anxiety"], "time": 20, "correct": 0}, {"q": "Kristen: 'If I'm not meant to be here at college, it's just not for me.' Best advice?", "answers": ["Wait and keep hoping things improve", "Believe your life is the result of your choices and actions", "Life will turn around when the time is right", "Take a break until it feels right"], "time": 30, "correct": 1}, {"q": "'My advisor shouldn't have signed me up for math.' Which inner voice?", "answers": ["Inner Guide", "Inner Critic", "Inner Defender", "Inner Cheerleader"], "time": 20, "correct": 2}, {"q": "'How can I do better in math?' Which inner voice?", "answers": ["Inner Guide", "Inner Critic", "Inner Defender", "Inner Judge"], "time": 20, "correct": 0}, {"q": "Transform 'No one will help me, everyone's busy' into Inner Guide language:", "answers": ["I'll just do everything alone", "People are so selfish", "Who can I ask for help, and when are they free?", "I give up"], "time": 30, "correct": 2}, {"q": "Transform 'It's only one test so I'm going to the party' into responsible language:", "answers": ["I'll skip the test - one won't matter", "Parties are more fun than tests", "My professor makes too many tests", "I'll study for the test first, then go celebrate"], "time": 30, "correct": 3}, {"q": "Hannah skips class for political action and earns Cs and Ds. What is she trying to control?", "answers": ["Other people's beliefs", "University policy", "Other students' career choices", "The weather"], "time": 30, "correct": 0}, {"q": "What COULD Hannah control to create positive change?", "answers": ["Ask instructors for better grades", "Plan study time AND political action time in one calendar", "Petition for credits for demonstrations", "Nothing - it's hopeless"], "time": 30, "correct": 1}, {"q": "Your cultural background affects...", "answers": ["Nothing about you", "Only your food choices", "What you believe about personal responsibility", "Your GPA directly"], "time": 20, "correct": 2}, {"q": "The Wise Choice Process helps you develop an...", "answers": ["Academic Skills Plan to identify strategies for improvement", "Excuse list", "Complaint file", "Emergency contact list"], "time": 30, "correct": 0}, {"q": "Wise Choice Step 1 (present situation) asks questions like...", "answers": ["Whose fault is this?", "What can I control? What's actually happening to me?", "Why does this always happen to me?", "Who should apologize first?"], "time": 30, "correct": 1}, {"q": "Wise Choice Step 2 tip: describe how you'd like your situation to be using...", "answers": ["Past tense", "Someone else's goals", "Present tense", "Only feelings, no specifics"], "time": 20, "correct": 2}, {"q": "Step 4 (likely outcomes) means weighing each option by asking...", "answers": ["What will happen if I do this? Any risks? Who is affected?", "Which option is easiest?", "Which option needs no effort?", "What would my group chat pick?"], "time": 30, "correct": 0}, {"q": "Step 5: if your chosen strategy is complex, you should...", "answers": ["Abandon it", "Do it all in one night", "Wait for motivation to strike", "Break it into smaller, less intimidating steps"], "time": 30, "correct": 3}, {"q": "Step 6 example: 'After the test is graded, I'll check for an A - if not, I'll adapt my study approach.' This shows...", "answers": ["Evaluating your plan with a date and measurable evidence", "Giving up early", "Blaming the test", "Skipping evaluation"], "time": 30, "correct": 0}, {"q": "Skills Plan: she wants persuasive papers. Why does 'identify your audience' work?", "answers": ["It helps her undermine opponents", "She'll know what readers believe and value - more persuasive", "It prevents citing sources", "It makes papers longer"], "time": 30, "correct": 1}, {"q": "Belief: 'Everyone else in class is smarter than I am.' Best dispute?", "answers": ["Act bored so people think I'm smart", "Say nothing so no one notices", "Start a study group, ask questions, build confidence to participate", "Stop attending and invent excuses"], "time": 30, "correct": 2}, {"q": "Bad exam grade. Belief: 'The instructor didn't tell us what was on the test!' Best dispute?", "answers": ["This is the end of the world", "It's one test, who cares?", "It's Bob's fault for making me go out", "It's a challenging course - I'll ask about extra credit and get study help"], "time": 30, "correct": 3}];
+const SHAPES = ['▲','◆','●','■'];
+const sp=document.getElementById('spiral');
+for(let i=0;i<18;i++){sp.appendChild(document.createElement('span'));}
+document.getElementById('qcount').textContent = QS.length;
+
+let name='', idx=0, score=0, streak=0, best=0, correctCount=0, missed=[], timer=null, tLeft=0, tTotal=0, answered=false;
+
+function startGame(){
+  name=document.getElementById('playerName').value.trim()||'Panther';
+  document.getElementById('start').classList.add('hidden');
+  document.getElementById('game').classList.remove('hidden');
+  render();
+}
+function render(){
+  answered=false;
+  const q=QS[idx];
+  document.getElementById('prog').textContent='Q '+(idx+1)+' / '+QS.length;
+  document.getElementById('qtext').textContent=q.q;
+  const box=document.getElementById('answers'); box.innerHTML='';
+  const order=q.answers.map((a,i)=>({a,i})).sort(()=>Math.random()-0.5);
+  order.forEach((o,pos)=>{
+    const b=document.createElement('button');
+    b.className='ans a'+pos;
+    b.innerHTML='<span class="shape">'+SHAPES[pos]+'</span><span>'+escapeHtml(o.a)+'</span>';
+    b.dataset.orig=o.i;
+    b.onclick=()=>pick(b, o.i===q.correct);
+    box.appendChild(b);
+  });
+  document.getElementById('fb').style.display='none';
+  document.getElementById('nextBtn').classList.add('hidden');
+  tTotal=q.time; tLeft=q.time;
+  updateTimer();
+  clearInterval(timer);
+  timer=setInterval(()=>{
+    tLeft-=0.1; updateTimer();
+    if(tLeft<=0){clearInterval(timer); timeUp();}
+  },100);
+  window.scrollTo({top:0,behavior:'smooth'});
+}
+function updateTimer(){
+  document.getElementById('tfill').style.width=Math.max(0,tLeft/tTotal*100)+'%';
+}
+function lockAnswers(picked){
+  const q=QS[idx];
+  [...document.querySelectorAll('.ans')].forEach(b=>{
+    b.disabled=true;
+    const isCorrect = Number(b.dataset.orig)===q.correct;
+    if(isCorrect) b.classList.add('rightpick');
+    else if(b===picked) b.classList.add('wrongpick');
+    else b.classList.add('dim');
+  });
+}
+function pick(btn, right){
+  if(answered) return; answered=true;
+  clearInterval(timer);
+  lockAnswers(btn);
+  const f=document.getElementById('fb');
+  if(right){
+    const base=Math.round(500+500*(tLeft/tTotal));
+    streak++; best=Math.max(best,streak); correctCount++;
+    const bonus=Math.min(streak-1,5)*100;
+    const pts=base+bonus;
+    score+=pts;
+    f.className='fb good';
+    f.innerHTML='✅ <b>Correct!</b> <span class="pts">+'+pts+' pts</span>'+(bonus?' (includes 🔥 streak bonus +'+bonus+')':'');
+  } else {
+    streak=0;
+    missed.push(idx);
+    f.className='fb bad';
+    f.innerHTML='❌ <b>Not quite.</b> Correct answer: <b>'+escapeHtml(QS[idx].answers[QS[idx].correct])+'</b>';
+  }
+  afterAnswer();
+}
+function timeUp(){
+  if(answered) return; answered=true;
+  streak=0; missed.push(idx);
+  lockAnswers(null);
+  const f=document.getElementById('fb');
+  f.className='fb bad';
+  f.innerHTML='⏱️ <b>Time\'s up!</b> Correct answer: <b>'+escapeHtml(QS[idx].answers[QS[idx].correct])+'</b>';
+  afterAnswer();
+}
+function afterAnswer(){
+  document.getElementById('fb').style.display='block';
+  document.getElementById('scoreBox').textContent='⭐ '+score+' pts';
+  document.getElementById('streakBox').textContent='🔥 Streak: '+streak;
+  document.getElementById('nextBtn').classList.remove('hidden');
+}
+function nextQ(){
+  idx++;
+  if(idx<QS.length){render();}
+  else endGame();
+}
+function endGame(){
+  document.getElementById('game').classList.add('hidden');
+  document.getElementById('end').classList.remove('hidden');
+  const pct=Math.round(correctCount/QS.length*100);
+  let medal,title;
+  if(pct>=90){medal='🥇';title='Outstanding, '+name+'!';}
+  else if(pct>=75){medal='🥈';title='Great work, '+name+'!';}
+  else if(pct>=60){medal='🥉';title='Solid effort, '+name+'!';}
+  else{medal='📚';title='Keep studying, '+name+' — replay to level up!';}
+  document.getElementById('medal').textContent=medal;
+  document.getElementById('endTitle').textContent=title;
+  document.getElementById('finalScore').textContent=score.toLocaleString()+' pts';
+  document.getElementById('endStats').innerHTML=
+    correctCount+' / '+QS.length+' correct ('+pct+'%) · best streak 🔥 '+best;
+  const rv=document.getElementById('review');
+  if(missed.length){
+    let html='<h2>📖 Review these before the Cengage quiz:</h2>';
+    missed.forEach(i=>{
+      html+='<div class="missItem"><b>'+escapeHtml(QS[i].q)+'</b><br><span class="corr">✔ '+escapeHtml(QS[i].answers[QS[i].correct])+'</span></div>';
+    });
+    rv.innerHTML=html;
+  } else {
+    rv.innerHTML='<h2 class="center">💯 Perfect — nothing to review!</h2>';
+  }
+}
+function copyResults(){
+  const pct=Math.round(correctCount/QS.length*100);
+  const txt=name+' — Chapter 2 Challenge (FYE 097)\nScore: '+score.toLocaleString()+' pts\nCorrect: '+correctCount+' / '+QS.length+' ('+pct+'%)\nBest streak: '+best;
+  navigator.clipboard.writeText(txt).then(()=>alert('Results copied! Paste them into Moodle. 💙')).catch(()=>prompt('Copy your results:',txt));
+}
+function escapeHtml(s){return String(s).replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;');}
+</script>
+</body>
+</html>
